@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohammed Aziz Khan — Data Engineer | AI &amp; Data Science</title>
+<meta name="description" content="Portfolio of Mohammed Aziz Khan, a Data Engineer with a background in Artificial Intelligence and Data Science.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0a090b;
+    --plum:#241221;
+    --plum-deep:#160c17;
+    --ivory:#f3ede3;
+    --ivory-dim:#c9c2b6;
+    --lime:#ccff5c;
+    --beige:#cdbba0;
+    --line:rgba(243,237,227,0.12);
+    --line-soft:rgba(243,237,227,0.06);
+    --font-display:'Space Grotesk', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --ease:cubic-bezier(.16,.84,.28,1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    background:var(--black);
+    color:var(--ivory);
+    font-family:var(--font-display);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{background:var(--lime); color:var(--black);}
+
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  img{max-width:100%; display:block;}
+  button{font-family:inherit; background:none; border:none; color:inherit; cursor:pointer;}
+
+  .wrap{
+    max-width:1440px;
+    margin:0 auto;
+    padding:0 clamp(20px, 5vw, 64px);
+  }
+
+  .mono{
+    font-family:var(--font-mono);
+    font-size:14px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:15px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--lime);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:20px;
+  }
+  .eyebrow::before{content:"//"; opacity:0.6;}
+
+  /* ===== background grid + atmosphere ===== */
+  .noise-grid{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.5;
+  }
+  .atmosphere{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 900px 600px at 85% -10%, rgba(204,255,92,0.05), transparent 60%),
+      radial-gradient(ellipse 1000px 700px at 10% 10%, rgba(94,32,84,0.35), transparent 55%),
+      radial-gradient(ellipse 800px 600px at 90% 90%, rgba(94,32,84,0.25), transparent 55%);
+  }
+
+  /* ===== loader ===== */
+  #loader{
+    position:fixed; inset:0; z-index:999;
+    background:var(--black);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition:opacity 0.8s var(--ease), visibility 0.8s var(--ease);
+  }
+  #loader.hidden{opacity:0; visibility:hidden;}
+  .loader-name{
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--ivory-dim);
+    margin-bottom:14px;
+  }
+  .loader-status{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--lime);
+    letter-spacing:0.1em;
+    margin-bottom:24px;
+  }
+  .loader-bar{
+    width:200px; height:1px; background:var(--line); position:relative; overflow:hidden;
+  }
+  .loader-bar::after{
+    content:""; position:absolute; left:0; top:0; height:100%; width:0%;
+    background:var(--lime);
+    animation:loadbar 1.4s var(--ease) forwards;
+  }
+  @keyframes loadbar{ to{width:100%;} }
+  .loader-tags{
+    display:flex; gap:16px; margin-top:24px;
+    font-family:var(--font-mono); font-size:11px; letter-spacing:0.1em; color:var(--ivory-dim); opacity:0.5;
+  }
+
+  /* ===== custom cursor ===== */
+  .cursor{
+    position:fixed; top:0; left:0; width:8px; height:8px; border-radius:50%;
+    background:var(--lime); pointer-events:none; z-index:998;
+    transform:translate(-50%,-50%);
+    transition:width 0.25s var(--ease), height 0.25s var(--ease), background 0.25s var(--ease);
+    mix-blend-mode:difference;
+  }
+  .cursor-label{
+    position:fixed; top:0; left:0; pointer-events:none; z-index:998;
+    font-family:var(--font-mono); font-size:10px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--black); background:var(--lime); padding:6px 10px; border-radius:999px;
+    opacity:0; transform:translate(-50%,-50%) scale(0.8);
+    transition:opacity 0.2s var(--ease), transform 0.2s var(--ease);
+    white-space:nowrap;
+  }
+  .cursor-label.active{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  @media (hover:none), (pointer:coarse){
+    .cursor, .cursor-label{display:none;}
+  }
+
+  /* ===== nav ===== */
+  header.site-nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    border-bottom:1px solid var(--line-soft);
+    background:rgba(10,9,11,0.7);
+    backdrop-filter:blur(12px);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px clamp(20px,5vw,64px);
+  }
+  .nav-name{
+    font-family:var(--font-mono); font-size:13px; letter-spacing:0.08em; text-transform:uppercase;
+  }
+  .nav-links{
+    display:flex; gap:40px;
+    font-family:var(--font-mono); font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+  }
+  .nav-links a{
+    position:relative; color:var(--ivory-dim); transition:color 0.3s var(--ease);
+  }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; bottom:-4px; height:1px; width:0;
+    background:var(--lime); transition:width 0.3s var(--ease);
+  }
+  .nav-links a:hover{color:var(--ivory);}
+  .nav-links a:hover::after{width:100%;}
+  .nav-status{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--ivory-dim); text-align:right; line-height:1.5;
+  }
+  .nav-status .dot{color:var(--lime);}
+  .nav-toggle{display:none; flex-direction:column; gap:5px; width:24px;}
+  .nav-toggle span{display:block; height:1px; width:100%; background:var(--ivory);}
+
+  .mobile-menu{
+    position:fixed; inset:0; z-index:150; background:var(--plum-deep);
+    display:flex; flex-direction:column; justify-content:center; padding:40px;
+    transform:translateY(-100%); transition:transform 0.5s var(--ease);
+  }
+  .mobile-menu.open{transform:translateY(0);}
+  .mobile-menu a{
+    font-size:clamp(32px,10vw,48px); font-family:var(--font-display); font-weight:500;
+    display:block; padding:10px 0; opacity:0; transform:translateY(20px);
+    transition:opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+  .mobile-menu.open a{opacity:1; transform:translateY(0);}
+  .mobile-menu.open a:nth-child(1){transition-delay:0.1s;}
+  .mobile-menu.open a:nth-child(2){transition-delay:0.16s;}
+  .mobile-menu.open a:nth-child(3){transition-delay:0.22s;}
+  .mobile-menu.open a:nth-child(4){transition-delay:0.28s;}
+  .mobile-menu.open a:nth-child(5){transition-delay:0.34s;}
+  .mobile-menu.open a:nth-child(6){transition-delay:0.4s;}
+  .mobile-close{
+    position:absolute; top:20px; right:24px; font-family:var(--font-mono); font-size:12px;
+    letter-spacing:0.1em; text-transform:uppercase; color:var(--lime);
+  }
+
+  section{position:relative; z-index:1;}
+
+  /* ===== hero ===== */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding-top:100px; padding-bottom:60px;
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:40px;
+    align-items:center;
+  }
+  .hero-visual{
+    position:relative; height:520px; border:1px solid var(--line);
+    background:linear-gradient(160deg, rgba(94,32,84,0.25), rgba(10,9,11,0.4));
+  }
+  .hero-visual canvas{width:100%; height:100%; display:block;}
+  .hero-visual .corner{position:absolute; width:14px; height:14px; border:1px solid var(--lime); opacity:0.7;}
+  .hero-visual .corner.tl{top:-1px; left:-1px; border-right:none; border-bottom:none;}
+  .hero-visual .corner.br{bottom:-1px; right:-1px; border-left:none; border-top:none;}
+
+  .hero-heading{
+    font-weight:600;
+    font-size:clamp(48px, 8.6vw, 118px);
+    line-height:0.92;
+    letter-spacing:-0.02em;
+    text-transform:uppercase;
+  }
+  .hero-heading .line{display:block; overflow:hidden;}
+  .hero-heading .line span{display:inline-block; transform:translateY(110%); animation:riseIn 0.9s var(--ease) forwards;}
+  .hero-heading .line:nth-child(1) span{animation-delay:0.15s;}
+  .hero-heading .line:nth-child(2) span{animation-delay:0.25s;}
+  .hero-heading .line:nth-child(3) span{animation-delay:0.35s; color:var(--lime);}
+  @keyframes riseIn{ to{transform:translateY(0);} }
+
+  .hero-role{
+    margin-top:24px;
+    font-family:var(--font-mono); font-size:14px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--ivory-dim);
+    display:flex; gap:14px; flex-wrap:wrap;
+  }
+  .hero-role span:not(:last-child)::after{content:"/"; margin-left:14px; color:var(--line);}
+
+  .hero-statement{
+    margin-top:28px; max-width:560px;
+    font-size:19px; line-height:1.65; color:var(--ivory-dim);
+  }
+
+  .hero-cta{margin-top:36px; display:flex; gap:18px; flex-wrap:wrap;}
+  .btn{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
+    padding:16px 26px; border:1px solid var(--ivory); display:inline-flex; align-items:center; gap:10px;
+    transition:background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .btn-primary{background:var(--lime); color:var(--black); border-color:var(--lime);}
+  .btn-primary:hover{background:transparent; color:var(--lime);}
+  .btn-ghost{color:var(--ivory);}
+  .btn-ghost:hover{border-color:var(--lime); color:var(--lime);}
+
+  .hero-meta{
+    margin-top:70px;
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--line);
+    padding-top:20px;
+  }
+  .hero-meta div{padding-right:16px;}
+  .hero-meta .label{font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em; color:var(--ivory-dim); opacity:0.6; margin-bottom:6px;}
+  .hero-meta .value{font-family:var(--font-mono); font-size:13px; letter-spacing:0.04em; color:var(--ivory);}
+  .hero-meta .value.lime{color:var(--lime);}
+
+  .scroll-cue{
+    position:absolute; bottom:24px; left:clamp(20px,5vw,64px);
+    display:flex; align-items:center; gap:10px;
+    font-family:var(--font-mono); font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ivory-dim);
+  }
+  .scroll-cue .stem{width:1px; height:34px; background:var(--line); position:relative; overflow:hidden;}
+  .scroll-cue .stem::after{content:""; position:absolute; top:-100%; left:0; width:100%; height:100%; background:var(--lime); animation:scrollmove 1.8s ease-in-out infinite;}
+  @keyframes scrollmove{ 0%{top:-100%;} 100%{top:100%;} }
+
+  /* ===== section shared ===== */
+  .section{padding:140px 0;}
+  .section-tight{padding:100px 0;}
+  .section-head{display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:64px; flex-wrap:wrap;}
+  .section-title{
+    font-size:clamp(42px,6vw,78px); line-height:0.98; font-weight:600; letter-spacing:-0.01em; text-transform:uppercase;
+  }
+  .section-title .accent{color:var(--lime);}
+  .section-index{font-family:var(--font-mono); font-size:14px; color:var(--ivory-dim); letter-spacing:0.1em;}
+  .divider{height:1px; background:var(--line); width:100%; margin:0;}
+
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity 0.8s var(--ease), transform 0.8s var(--ease);}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ===== about ===== */
+  .about-grid{display:grid; grid-template-columns:0.9fr 1.1fr; gap:60px;}
+  .about-lead{
+    font-size:clamp(28px,3.4vw,42px); line-height:1.25; font-weight:500;
+  }
+  .about-body{color:var(--ivory-dim); font-size:18px; line-height:1.85; margin-top:26px;}
+  .about-facts{margin-top:40px; display:grid; grid-template-columns:1fr 1fr; gap:24px 20px; border-top:1px solid var(--line); padding-top:24px;}
+  .about-facts .f-label{font-family:var(--font-mono); font-size:10px; letter-spacing:0.1em; color:var(--ivory-dim); opacity:0.6; margin-bottom:6px;}
+  .about-facts .f-value{font-size:17px;}
+  .interest-tags{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;}
+  .interest-tags span{
+    font-family:var(--font-mono); font-size:11px; letter-spacing:0.06em; text-transform:uppercase;
+    border:1px solid var(--line); padding:8px 14px; color:var(--ivory-dim);
+  }
+
+  /* ===== currently ===== */
+  .currently{
+    background:linear-gradient(180deg, rgba(94,32,84,0.14), transparent);
+    border-top:1px solid var(--line-soft); border-bottom:1px solid var(--line-soft);
+  }
+  .currently-inner{display:grid; grid-template-columns:0.9fr 1.1fr; gap:60px;}
+  .currently-role{font-size:clamp(34px,4.6vw,58px); font-weight:600; line-height:1.05; text-transform:uppercase;}
+  .currently-company{font-family:var(--font-mono); color:var(--lime); font-size:16px; letter-spacing:0.08em; margin-top:14px;}
+  .currently-fields{display:grid; gap:26px;}
+  .cfield .cf-label{font-family:var(--font-mono); font-size:13px; color:var(--ivory-dim); letter-spacing:0.12em; opacity:0.7; margin-bottom:8px;}
+  .cfield .cf-value{font-size:17px; line-height:1.7; color:var(--ivory-dim);}
+
+  /* ===== education ===== */
+  .edu-card{
+    border:1px solid var(--line); padding:44px; position:relative;
+    background:linear-gradient(160deg, rgba(94,32,84,0.12), transparent);
+  }
+  .edu-degree{font-family:var(--font-mono); font-size:14px; letter-spacing:0.1em; color:var(--ivory-dim); text-transform:uppercase;}
+  .edu-field{font-size:clamp(32px,4.4vw,50px); font-weight:600; text-transform:uppercase; line-height:1.05; margin-top:14px;}
+  .edu-field .amp{color:var(--lime);}
+  .edu-meta{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:36px; border-top:1px solid var(--line); padding-top:24px;}
+  .edu-meta .label{font-family:var(--font-mono); font-size:10px; color:var(--ivory-dim); opacity:0.6; letter-spacing:0.1em; margin-bottom:6px;}
+  .edu-meta .value{font-size:16px;}
+
+  /* ===== story / progression ===== */
+  .progress-track{
+    display:flex; align-items:stretch; justify-content:space-between; gap:0;
+    margin-top:20px; overflow-x:auto; padding-bottom:10px;
+  }
+  .p-stage{flex:1; min-width:180px; position:relative; padding:28px 20px; border:1px solid var(--line); text-align:left;}
+  .p-stage + .p-stage{border-left:none;}
+  .p-stage .p-num{font-family:var(--font-mono); font-size:11px; color:var(--lime); margin-bottom:16px; display:block;}
+  .p-stage .p-name{font-size:18px; font-weight:600; text-transform:uppercase; letter-spacing:0.02em;}
+  .p-stage.current{background:rgba(204,255,92,0.06); border-color:rgba(204,255,92,0.4);}
+  .story-lead{max-width:720px; color:var(--ivory-dim); font-size:18px; line-height:1.8; margin-top:26px;}
+
+  /* ===== work ===== */
+  .project{
+    border-top:1px solid var(--line);
+    padding:44px 0;
+    display:grid; grid-template-columns:60px 1.4fr 1fr; gap:30px; align-items:start;
+    transition:background 0.4s var(--ease);
+  }
+  .project:hover{background:rgba(243,237,227,0.02);}
+  .project:last-child{border-bottom:1px solid var(--line);}
+  .p-index{font-family:var(--font-mono); font-size:13px; color:var(--ivory-dim);}
+  .p-name{font-size:clamp(26px,3.2vw,36px); font-weight:600; text-transform:uppercase; margin-bottom:12px;}
+  .p-cat{font-family:var(--font-mono); font-size:13px; color:var(--lime); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:14px; display:block;}
+  .p-desc{color:var(--ivory-dim); font-size:17px; line-height:1.75; max-width:560px;}
+  .p-side{display:flex; flex-direction:column; gap:14px; align-items:flex-start;}
+  .p-tech{display:flex; flex-wrap:wrap; gap:8px;}
+  .p-tech span{font-family:var(--font-mono); font-size:10px; letter-spacing:0.06em; border:1px solid var(--line); padding:5px 10px; color:var(--ivory-dim);}
+  .p-links{display:flex; gap:18px; margin-top:6px;}
+  .p-links a{font-family:var(--font-mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ivory-dim); border-bottom:1px solid transparent; transition:color 0.3s, border-color 0.3s;}
+  .p-links a:hover{color:var(--lime); border-color:var(--lime);}
+  .p-year{font-family:var(--font-mono); font-size:11px; color:var(--ivory-dim); opacity:0.6;}
+
+  /* ===== data engineering pipeline ===== */
+  .pipeline{
+    display:flex; flex-direction:column; margin-top:20px; border:1px solid var(--line);
+  }
+  .pipe-stage{
+    display:grid; grid-template-columns:220px 1fr 40px; align-items:center; gap:20px;
+    padding:26px 28px; border-top:1px solid var(--line); cursor:pointer;
+    transition:background 0.3s var(--ease);
+  }
+  .pipe-stage:first-child{border-top:none;}
+  .pipe-stage:hover, .pipe-stage.active{background:rgba(204,255,92,0.04);}
+  .pipe-name{font-size:20px; font-weight:600; text-transform:uppercase; display:flex; align-items:center; gap:14px;}
+  .pipe-name .pn-idx{font-family:var(--font-mono); font-size:11px; color:var(--lime);}
+  .pipe-desc{color:var(--ivory-dim); font-size:16px; line-height:1.6; max-height:0; overflow:hidden; transition:max-height 0.4s var(--ease);}
+  .pipe-stage.active .pipe-desc{max-height:200px;}
+  .pipe-purpose{color:var(--ivory-dim); font-size:15px;}
+  .pipe-toggle{font-family:var(--font-mono); font-size:16px; color:var(--ivory-dim); transition:transform 0.3s var(--ease); justify-self:end;}
+  .pipe-stage.active .pipe-toggle{transform:rotate(45deg); color:var(--lime);}
+
+  /* ===== ai/data science ===== */
+  .ai-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:20px;}
+  .ai-card{background:var(--black); padding:32px 26px; min-height:170px; display:flex; flex-direction:column; justify-content:space-between;}
+  .ai-card .ai-name{font-size:20px; font-weight:600; text-transform:uppercase;}
+  .ai-card .ai-desc{color:var(--ivory-dim); font-size:15px; line-height:1.65; margin-top:14px;}
+
+  /* ===== skills ===== */
+  .skills-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:16px; margin-top:28px;}
+  .skill-cat{
+    background:linear-gradient(160deg, rgba(94,32,84,0.16), rgba(10,9,11,0.5));
+    border:1px solid var(--line);
+    padding:26px 24px 24px;
+    transition:border-color 0.3s var(--ease), transform 0.3s var(--ease), background 0.3s var(--ease);
+  }
+  .skill-cat:hover{border-color:rgba(204,255,92,0.45); transform:translateY(-3px); background:linear-gradient(160deg, rgba(94,32,84,0.24), rgba(10,9,11,0.5));}
+  .skill-cat .sc-title{margin-bottom:18px;}
+  .skill-cat .sc-title span{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--black);
+    background:var(--lime);
+    padding:7px 14px;
+    line-height:1.3;
+  }
+  .skill-list{display:flex; flex-wrap:wrap; gap:6px;}
+  .skill-list span{font-size:12px; color:var(--ivory-dim); border:1px solid var(--line); padding:5px 10px; font-family:var(--font-mono); letter-spacing:0.02em; transition:border-color 0.25s var(--ease), color 0.25s var(--ease);}
+  .skill-list span:hover{border-color:var(--lime); color:var(--ivory);}
+
+  /* ===== philosophy ===== */
+  .phil-list{margin-top:20px; border-top:1px solid var(--line);}
+  .phil-item{
+    display:grid; grid-template-columns:120px 1fr; gap:24px; padding:30px 0; border-bottom:1px solid var(--line);
+    align-items:baseline;
+  }
+  .phil-item .ph-num{font-family:var(--font-mono); font-size:13px; color:var(--ivory-dim);}
+  .phil-item .ph-name{font-size:clamp(22px,2.8vw,32px); font-weight:600; text-transform:uppercase;}
+  .phil-item .ph-desc{color:var(--ivory-dim); font-size:16px; margin-top:8px; max-width:560px; line-height:1.65;}
+
+  /* ===== lab ===== */
+  .lab{background:linear-gradient(180deg, transparent, rgba(94,32,84,0.16)); border-top:1px solid var(--line-soft);}
+  .lab-visual{
+    margin-top:40px; border:1px solid var(--line); height:460px; position:relative; overflow:hidden;
+    background:radial-gradient(ellipse at center, rgba(94,32,84,0.25), var(--black));
+  }
+  .lab-visual canvas{width:100%; height:100%; display:block;}
+  .lab-hint{
+    position:absolute; bottom:20px; left:20px; font-family:var(--font-mono); font-size:11px; color:var(--ivory-dim);
+    letter-spacing:0.08em; text-transform:uppercase; display:flex; align-items:center; gap:8px;
+  }
+  .lab-tooltip{
+    position:absolute; pointer-events:none; background:var(--ivory); color:var(--black);
+    font-family:var(--font-mono); font-size:11px; padding:10px 14px; max-width:220px;
+    opacity:0; transition:opacity 0.2s var(--ease); z-index:5; line-height:1.5;
+  }
+  .lab-tooltip.show{opacity:1;}
+  .lab-tooltip b{display:block; margin-bottom:3px; font-size:12px;}
+  .lab-note{margin-top:20px; color:var(--ivory-dim); font-size:16px;}
+
+  /* ===== experience timeline ===== */
+  .timeline{margin-top:20px; border-left:1px solid var(--line); padding-left:40px; position:relative;}
+  .t-item{position:relative; padding-bottom:52px;}
+  .t-item:last-child{padding-bottom:0;}
+  .t-item::before{
+    content:""; position:absolute; left:-45px; top:6px; width:9px; height:9px; border-radius:50%;
+    background:var(--black); border:1px solid var(--lime);
+  }
+  .t-item.current::before{background:var(--lime);}
+  .t-role{font-size:24px; font-weight:600; text-transform:uppercase;}
+  .t-company{font-family:var(--font-mono); font-size:14px; color:var(--lime); letter-spacing:0.08em; margin-top:6px;}
+  .t-date{font-family:var(--font-mono); font-size:13px; color:var(--ivory-dim); opacity:0.7; margin-top:6px;}
+  .t-desc{color:var(--ivory-dim); font-size:16px; margin-top:12px; max-width:560px; line-height:1.75;}
+
+  /* ===== milestones ===== */
+  .mile-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:20px;}
+  .mile-card{background:var(--black); padding:28px 24px; min-height:130px;}
+  .mile-card .m-label{font-family:var(--font-mono); font-size:13px; color:var(--lime); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:12px;}
+  .mile-card .m-body{color:var(--ivory-dim); font-size:15px; opacity:0.9; line-height:1.65;}
+  .mile-card .m-body ul{list-style:none; padding:0;}
+  .mile-card .m-body li{margin-bottom:6px;}
+
+  /* ===== resume ===== */
+  .resume{
+    border:1px solid var(--line); padding:64px clamp(24px,5vw,72px);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:30px;
+    background:linear-gradient(160deg, rgba(94,32,84,0.14), transparent);
+  }
+  .resume-title{font-size:clamp(28px,4vw,44px); font-weight:600; text-transform:uppercase; line-height:1.05;}
+  .resume-cta{display:flex; gap:16px; flex-wrap:wrap;}
+
+  /* ===== contact ===== */
+  .contact{
+    padding-top:140px; padding-bottom:80px;
+    background:radial-gradient(ellipse 800px 500px at 50% 0%, rgba(204,255,92,0.05), transparent 60%);
+  }
+  .contact-head{font-size:clamp(42px,8vw,110px); font-weight:600; line-height:0.94; text-transform:uppercase;}
+  .contact-head .accent{color:var(--lime);}
+  .contact-sub{max-width:560px; color:var(--ivory-dim); font-size:18px; line-height:1.7; margin-top:28px;}
+  .contact-cta{margin-top:40px;}
+  .contact-links{
+    margin-top:80px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+    border-top:1px solid var(--line); padding-top:30px;
+  }
+  .contact-links .cl-label{font-family:var(--font-mono); font-size:10px; color:var(--ivory-dim); opacity:0.6; letter-spacing:0.1em; margin-bottom:10px;}
+  .contact-links a{font-size:15px; border-bottom:1px solid transparent; transition:color 0.3s, border-color 0.3s;}
+  .contact-links a:hover{color:var(--lime); border-color:var(--lime);}
+
+  footer{
+    border-top:1px solid var(--line-soft); padding:30px clamp(20px,5vw,64px);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    font-family:var(--font-mono); font-size:11px; color:var(--ivory-dim); letter-spacing:0.06em;
+  }
+
+  a:focus-visible, button:focus-visible{outline:2px solid var(--lime); outline-offset:3px;}
+
+  /* ===== certifications ===== */
+  .cert-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:24px;
+    margin-top:12px;
+  }
+  .cert-card{
+    border:1px solid var(--line);
+    background:linear-gradient(160deg, rgba(94,32,84,0.14), transparent);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    min-height:100%;
+  }
+  .cert-thumb{
+    height:190px;
+    width:100%;
+    padding:0;
+    overflow:hidden;
+    background:#110c11;
+    border-bottom:1px solid var(--line);
+    cursor:zoom-in;
+  }
+  .cert-thumb img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:top center;
+    transition:transform 0.45s var(--ease);
+  }
+  .cert-card:hover .cert-thumb img{transform:scale(1.05);}
+  .cert-body{padding:22px 22px 26px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .cert-issuer{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--lime);
+  }
+  .cert-name{font-size:20px; font-weight:600; text-transform:uppercase; line-height:1.2;}
+  .cert-meta{font-family:var(--font-mono); font-size:12px; color:var(--ivory-dim); letter-spacing:0.06em;}
+  .cert-desc{color:var(--ivory-dim); font-size:15px; line-height:1.7;}
+  .cert-view{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--ivory-dim); margin-top:auto; padding-top:8px;
+    border-bottom:1px solid transparent; align-self:flex-start; cursor:pointer;
+  }
+  .cert-card:hover .cert-view{color:var(--lime); border-color:var(--lime);}
+  .cert-card.featured{border-color:rgba(204,255,92,0.3);}
+  .cert-card.featured .cert-thumb{background:#0d0d0d;}
+  .cert-card.featured .cert-thumb img{object-fit:cover; object-position:top center;}
+
+  .lightbox{
+    position:fixed; inset:0; z-index:1000;
+    background:rgba(10,9,11,0.92); display:flex; align-items:center; justify-content:center;
+    padding:40px; opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity 0.3s var(--ease), visibility 0.3s var(--ease);
+  }
+  .lightbox.open{opacity:1; visibility:visible; pointer-events:auto;}
+  .lightbox img{max-width:min(1100px,92vw); max-height:88vh; object-fit:contain; border:1px solid var(--line);}
+  .lightbox-close{
+    position:absolute; top:20px; right:24px;
+    font-family:var(--font-mono); font-size:13px; letter-spacing:0.1em; text-transform:uppercase; color:var(--lime);
+  }
+
+  /* ===== responsive ===== */
+  @media (max-width:1024px){
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-visual{height:340px; order:-1;}
+    .about-grid, .currently-inner{grid-template-columns:1fr; gap:40px;}
+    .hero-meta{grid-template-columns:repeat(2,1fr); row-gap:24px;}
+    .project{grid-template-columns:40px 1fr; }
+    .p-side{grid-column:2/3; margin-top:10px;}
+    .p-index{grid-row:1;}
+    .contact-links{grid-template-columns:1fr; gap:30px;}
+    .pipe-stage{grid-template-columns:1fr 30px; grid-template-rows:auto auto;}
+    .pipe-purpose{grid-column:1/2; grid-row:2;}
+    .pipe-toggle{grid-row:1;}
+  }
+  @media (max-width:768px){
+    .nav-links{display:none;}
+    .nav-status{display:none;}
+    .nav-toggle{display:flex;}
+    .section{padding:90px 0;}
+    .edu-meta{grid-template-columns:1fr;}
+    .progress-track{flex-direction:column;}
+    .p-stage + .p-stage{border-left:1px solid var(--line); border-top:none;}
+    .resume{flex-direction:column; align-items:flex-start;}
+    .about-facts{grid-template-columns:1fr;}
+    .phil-item{grid-template-columns:1fr; gap:6px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-name">Mohammed Aziz Khan</div>
+  <div class="loader-status">INITIALIZING SYSTEM...</div>
+  <div class="loader-bar"></div>
+  <div class="loader-tags"><span>DATA</span><span>AI</span><span>ENGINEERING</span></div>
+</div>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-label" id="cursorLabel"></div>
+
+<div class="noise-grid"></div>
+<div class="atmosphere"></div>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <div class="nav-name">Mohammed Aziz Khan</div>
+    <nav class="nav-links">
+      <a href="#work" data-cursor="OPEN">Work</a>
+      <a href="#about" data-cursor="OPEN">About</a>
+      <a href="#experience" data-cursor="OPEN">Experience</a>
+      <a href="#certifications" data-cursor="OPEN">Certs</a>
+      <a href="#lab" data-cursor="OPEN">Lab</a>
+    </nav>
+    <div class="nav-status">DATA ENGINEER<br><span class="dot">// 2026</span></div>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">Close //</button>
+  <a href="#work">Work</a>
+  <a href="#about">About</a>
+  <a href="#experience">Experience</a>
+  <a href="#certifications">Certifications</a>
+  <a href="#lab">Lab</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero wrap" id="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Data Engineer — AI &amp; Data Science</div>
+        <h1 class="hero-heading">
+          <span class="line"><span>I Build</span></span>
+          <span class="line"><span>Systems That</span></span>
+          <span class="line"><span>Make Data Useful.</span></span>
+        </h1>
+        <div class="hero-role">
+          <span>Data Engineer</span>
+          <span>AI &amp; Data Science</span>
+        </div>
+        <p class="hero-statement">I'm a Data Engineer with a background in Artificial Intelligence &amp; Data Science, focused on building reliable ETL/ELT data pipelines, intelligent systems, and scalable data-driven solutions.</p>
+        <div class="hero-cta">
+          <a href="#work" class="btn btn-primary" data-cursor="VIEW">View My Work →</a>
+          <a href="#about" class="btn btn-ghost" data-cursor="OPEN">About Me →</a>
+        </div>
+
+        <div class="hero-meta">
+          <div>
+            <div class="label">Role</div>
+            <div class="value">Data Engineer</div>
+          </div>
+          <div>
+            <div class="label">Background</div>
+            <div class="value">AI &amp; Data Science</div>
+          </div>
+          <div>
+            <div class="label">Current</div>
+            <div class="value">Z IT Solutions</div>
+          </div>
+          <div>
+            <div class="label">Status</div>
+            <div class="value lime">Open to Opportunities</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-cursor="EXPLORE">
+        <span class="corner tl"></span><span class="corner br"></span>
+        <canvas id="heroCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="scroll-cue"><div class="stem"></div>Scroll</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section wrap" id="about">
+    <div class="eyebrow reveal">About Me</div>
+    <div class="about-grid">
+      <div class="reveal">
+        <h2 class="about-lead">Data. Systems. Intelligence.</h2>
+      </div>
+      <div class="reveal">
+        <p class="about-body">
+          My name is Mohammed Aziz Khan. I completed a Bachelor of Engineering in Artificial Intelligence &amp; Data Science, and I currently work as a Data Engineer at Z IT Solutions — building and optimizing ETL/ELT pipelines using Python and SQL that move, shape, and prepare data for production use.
+        </p>
+        <p class="about-body">
+          My background in AI and machine learning gave me the analytical foundation to build intelligent applications; my work in data engineering provides the architectural discipline to build systems that are robust, automated, and dependable at scale.
+        </p>
+        <div class="interest-tags">
+          <span>Data Engineering</span>
+          <span>Artificial Intelligence</span>
+          <span>ETL/ELT Pipelines</span>
+          <span>Machine Learning</span>
+          <span>Data Infrastructure</span>
+          <span>Data Quality &amp; Validation</span>
+          <span>MLOps</span>
+        </div>
+        <div class="about-facts">
+          <div>
+            <div class="f-label">Degree</div>
+            <div class="f-value">B.E. — AI &amp; Data Science (CGPA: 8.01)</div>
+          </div>
+          <div>
+            <div class="f-label">Current Role</div>
+            <div class="f-value">Data Engineer, Z IT Solutions</div>
+          </div>
+          <div>
+            <div class="f-label">Based In</div>
+            <div class="f-value">Hyderabad, Telangana</div>
+          </div>
+          <div>
+            <div class="f-label">Focus</div>
+            <div class="f-value">Data Pipelines &amp; Intelligent Systems</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="divider"></div></div>
+
+  <!-- CURRENTLY -->
+  <section class="section currently" id="currently">
+    <div class="wrap">
+      <div class="eyebrow reveal">Currently</div>
+      <div class="currently-inner">
+        <div class="reveal">
+          <div class="currently-role">Data Engineer</div>
+          <div class="currently-company">Z IT Solutions</div>
+        </div>
+        <div class="currently-fields reveal">
+          <div class="cfield">
+            <div class="cf-label">Focus</div>
+            <div class="cf-value">ETL/ELT Pipeline Optimization &amp; Data Automation</div>
+          </div>
+          <div class="cfield">
+            <div class="cf-label">Description</div>
+            <div class="cf-value">Designing, optimizing, and maintaining scalable data architectures and pipelines that convert complex, raw inputs into actionable, high-quality data products.</div>
+          </div>
+          <div class="cfield">
+            <div class="cf-label">Responsibilities</div>
+            <div class="cf-value">Architecting ETL processes, automating data ingestion, conducting rigorous automated data validation, and ensuring high pipeline reliability and data availability across downstream analytics and AI workflows.</div>
+          </div>
+          <div class="cfield">
+            <div class="cf-label">Technologies</div>
+            <div class="cf-value">Python, SQL, Relational Databases, Data Pipeline Automation Tools</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section class="section wrap" id="education">
+    <div class="section-head reveal">
+      <h2 class="section-title">// Education</h2>
+      <div class="section-index">01 / 01</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="edu-degree">Bachelor of Engineering</div>
+      <div class="edu-field">Artificial Intelligence <span class="amp">&amp;</span> Data Science</div>
+      <div class="edu-meta">
+        <div>
+          <div class="label">University</div>
+          <div class="value">Methodist College of Engineering &amp; Technology (Autonomous), Osmania University</div>
+        </div>
+        <div>
+          <div class="label">Location</div>
+          <div class="value">Hyderabad, Telangana</div>
+        </div>
+        <div>
+          <div class="label">Duration / Performance</div>
+          <div class="value">2022 – 2026 | CGPA: 8.01</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY / PROGRESSION -->
+  <section class="section wrap" id="story">
+    <div class="eyebrow reveal">Trajectory</div>
+    <h2 class="section-title reveal">From Data <span class="accent">To Systems.</span></h2>
+    <p class="story-lead reveal">A background in AI &amp; Data Science provides the foundation for working across data and engineering systems — from understanding how models consume data, to building the infrastructure that gets it to them.</p>
+    <div class="progress-track reveal">
+      <div class="p-stage"><span class="p-num">01</span><div class="p-name">AI &amp; Data Science</div></div>
+      <div class="p-stage"><span class="p-num">02</span><div class="p-name">Analytics &amp; EDA</div></div>
+      <div class="p-stage current"><span class="p-num">03</span><div class="p-name">Data Engineering</div></div>
+      <div class="p-stage"><span class="p-num">04</span><div class="p-name">Intelligent Systems &amp; MLOps</div></div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="divider"></div></div>
+
+  <!-- WORK -->
+  <section class="section wrap" id="work">
+    <div class="section-head reveal">
+      <h2 class="section-title">Things I've<br>Built.</h2>
+      <div class="section-index">09 Featured Projects</div>
+    </div>
+
+    <div class="project reveal">
+      <div class="p-index">01</div>
+      <div>
+        <span class="p-cat">MLOps &amp; Intelligent Platform</span>
+        <div class="p-name">Voyage Analytics</div>
+        <p class="p-desc">An MLOps-enabled travel intelligence platform utilizing regression models for flight price estimation and classification for customer segmentation. Delivers sentiment-aware hotel recommendations tailored to user preference profiles.</p>
+      </div>
+      <div class="p-side">
+        <span class="p-year">2026</span>
+        <div class="p-tech">
+          <span>Python</span><span>MLOps</span><span>Scikit-learn</span><span>NLP</span><span>SQL</span>
+        </div>
+        <div class="p-links">
+          <a href="https://github.com/AzizKhan2004" target="_blank" data-cursor="OPEN">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="p-index">02</div>
+      <div>
+        <span class="p-cat">Deep Learning / Predictive Systems</span>
+        <div class="p-name">DeepCSAT</div>
+        <p class="p-desc">An Artificial Neural Network (ANN) designed to predict e-commerce Customer Satisfaction (CSAT) scores from complex customer interaction data. Generates actionable insights to optimize service bottlenecks and boost retention.</p>
+      </div>
+      <div class="p-side">
+        <span class="p-year">2026</span>
+        <div class="p-tech">
+          <span>TensorFlow</span><span>PyTorch</span><span>Python</span><span>Pandas</span><span>ANN</span>
+        </div>
+        <div class="p-links">
+          <a href="https://github.com/AzizKhan2004/Deep-Csat" target="_blank" data-cursor="OPEN">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="p-index">03</div>
+      <div>
+        <span class="p-cat">Data Engineering &amp; AI</span>
+        <div class="p-name">UrbanSach AI</div>
+        <p class="p-desc">A proactive governance analytics platform that ingests real-time social media data and transforms raw text into actionable civic insights using sentiment analysis and trend detection algorithms.</p>
+      </div>
+      <div class="p-side">
+        <span class="p-year">2025</span>
+        <div class="p-tech">
+          <span>Python</span><span>NLP</span><span>Real-Time Data</span><span>ETL</span><span>Sentiment Analysis</span>
+        </div>
+        <div class="p-links">
+          <a href="https://github.com/AzizKhan2004" target="_blank" data-cursor="OPEN">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="p-index">04</div>
+      <div>
+        <span class="p-cat">Generative AI / NLP</span>
+        <div class="p-name">AI-Powered Quiz Generator</div>
+        <p class="p-desc">An intelligent quiz generation system that automatically creates high-quality quizzes from text, documents, YouTube videos, or a topic prompt — reducing manual question-writing while keeping assessments aligned to the source material.</p>
+      </div>
+      <div class="p-side">
+        <span class="p-year">2026</span>
+        <div class="p-tech">
+          <span>Python</span><span>NLP</span><span>Generative AI</span><span>YouTube</span>
+        </div>
+        <div class="p-links">
+          <a href="https://github.com/AzizKhan2004/AI-POWERED-QUIZ-GENERATOR" target="_blank" data-cursor="OPEN">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="p-index">05</div>
+      <div>
+        <span class="p-cat">Speech &amp; Evaluation AI</span>
+        <div class="p-name">IntroScore</div>
+        <p class="p-desc">A web application that scores a student’s spoken introduction against a rubric. It accepts a transcript, loads scoring criteria from Excel, and applies a keyword-based algorithm so feedback is consistent, explainable, and easy to iterate on.</p>
+      </div>
+      <div class="p-side">
+        <span class="p-year">2026</span>
+        <div class="p-tech">
+          <span>Python</span><span>Excel Rubrics</span><span>NLP</span><span>Web App</span>
+        </div>
+        <div class="p-links">
+          <a href="https://github.com/AzizKhan2004/IntroScore-AI-Based-Spoken-Introduction-Evaluator" target="_blank" data-cursor="OPEN">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="p-index">06</div>
+      <div>
+        <span class="p-cat">AI Product / Consumer App</span>
+        <div class="p-name">Munchly</div>
+        <p class="p-desc">An AI-powered meal planner and grocery companion that turns dietary goals and restrictions into a weekly plan, then collapses those meals into a shopping list so planning and restocking stay in one flow.</p>
+      </div>
+      <div class="p-side">
+        <span class="p-year">2025</span>
+        <div class="p-tech">
+          <span>Python</span><span>AI</span><span>Personalization</span><span>Product Design</span>
+        </div>
+        <div class="p-links">
+          <a href="https://github.com/AzizKhan2004/MUNCHLY--AI-POWERED-MEAL-PLANNER-APP" target="_blank" data-cursor="OPEN">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="p-index">07</div>
+      <div>
+        <span class="p-cat">Multimodal AI / Video</span>
+        <div class="p-name">Too Long Didn't Watch</div>
+        <p class="p-desc">A Flask application that takes a YouTube video or playlist and produces summaries, translations, and highlight clips. yt-dlp handles ingestion; custom helpers run summarization, translation, and clip extraction so long-form content becomes scannable.</p>
+      </div>
+      <div class="p-side">
+        <span class="p-year">2025</span>
+        <div class="p-tech">
+          <span>Flask</span><span>yt-dlp</span><span>NLP</span><span>Summarization</span>
+        </div>
+        <div class="p-links">
+          <a href="https://github.com/AzizKhan2004/TOO-LONG-DIDNT-WATCH" target="_blank" data-cursor="OPEN">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="p-index">08</div>
+      <div>
+        <span class="p-cat">IoT / Embedded Systems</span>
+        <div class="p-name">RFID Door Locking System</div>
+        <p class="p-desc">A smart RFID door lock on Arduino UNO/Nano. Authorized cards unlock a servo, while an RC522 reader and 16×2 I2C LCD give immediate access feedback — a compact hardware pipeline from identity to actuation.</p>
+      </div>
+      <div class="p-side">
+        <span class="p-year">2024</span>
+        <div class="p-tech">
+          <span>Arduino</span><span>RFID RC522</span><span>IoT</span><span>Embedded</span>
+        </div>
+        <div class="p-links">
+          <a href="https://github.com/AzizKhan2004/IOT---RFID-DOOR-LOCKING-SYSTEM" target="_blank" data-cursor="OPEN">GitHub →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="p-index">09</div>
+      <div>
+        <span class="p-cat">Internship Portfolio / Data Science</span>
+        <div class="p-name">Oasis Infobyte Data Science Tasks</div>
+        <p class="p-desc">A collection of internship tasks completed at Oasis Infobyte: real-world datasets, preprocessing, visualization, and applied machine learning. The repo documents the month of hands-on practice from ingestion through model-backed insight.</p>
+      </div>
+      <div class="p-side">
+        <span class="p-year">2025</span>
+        <div class="p-tech">
+          <span>Python</span><span>Pandas</span><span>Visualization</span><span>Machine Learning</span>
+        </div>
+        <div class="p-links">
+          <a href="https://github.com/AzizKhan2004/-OIBSIP" target="_blank" data-cursor="OPEN">GitHub →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA ENGINEERING -->
+  <section class="section wrap" id="dataeng">
+    <div class="eyebrow reveal">Data Engineering</div>
+    <h2 class="section-title reveal">Building The System<br>Behind The Data.</h2>
+    <div class="pipeline reveal" id="pipeline">
+      <div class="pipe-stage active" data-stage="0">
+        <div class="pipe-name"><span class="pn-idx">01</span>Data Sources</div>
+        <div class="pipe-purpose">Heterogeneous inputs, social feeds, and interaction logs</div>
+        <div class="pipe-toggle">+</div>
+      </div>
+      <div class="pipe-desc-wrap" style="grid-column:1/-1;"></div>
+      <div class="pipe-stage" data-stage="1">
+        <div class="pipe-name"><span class="pn-idx">02</span>Ingestion</div>
+        <div class="pipe-purpose">Automated pipelines extracting structured &amp; unstructured data</div>
+        <div class="pipe-toggle">+</div>
+      </div>
+      <div class="pipe-stage" data-stage="2">
+        <div class="pipe-name"><span class="pn-idx">03</span>Processing</div>
+        <div class="pipe-purpose">Exploratory data analysis, cleaning, and anomaly detection</div>
+        <div class="pipe-toggle">+</div>
+      </div>
+      <div class="pipe-stage" data-stage="3">
+        <div class="pipe-name"><span class="pn-idx">04</span>Transformation</div>
+        <div class="pipe-purpose">SQL-driven ELT/ETL transformations &amp; feature engineering</div>
+        <div class="pipe-toggle">+</div>
+      </div>
+      <div class="pipe-stage" data-stage="4">
+        <div class="pipe-name"><span class="pn-idx">05</span>Storage</div>
+        <div class="pipe-purpose">Optimized relational databases &amp; data stores</div>
+        <div class="pipe-toggle">+</div>
+      </div>
+      <div class="pipe-stage" data-stage="5">
+        <div class="pipe-name"><span class="pn-idx">06</span>Analytics</div>
+        <div class="pipe-purpose">Power BI, Tableau visual dashboards &amp; reporting</div>
+        <div class="pipe-toggle">+</div>
+      </div>
+      <div class="pipe-stage" data-stage="6">
+        <div class="pipe-name"><span class="pn-idx">07</span>Intelligence</div>
+        <div class="pipe-purpose">Serving Deep Neural Nets, ML models &amp; predictive APIs</div>
+        <div class="pipe-toggle">+</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="divider"></div></div>
+
+  <!-- AI / DATA SCIENCE -->
+  <section class="section wrap" id="ai">
+    <div class="section-head reveal">
+      <h2 class="section-title">From Data<br>To <span class="accent">Intelligence.</span></h2>
+      <div class="section-index">// AI / Data Science</div>
+    </div>
+    <div class="ai-grid reveal">
+      <div class="ai-card">
+        <div class="ai-name">Machine Learning</div>
+        <div class="ai-desc">Regression price estimation, classification, Scikit-learn, MLOps workflows.</div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-name">Deep Learning</div>
+        <div class="ai-desc">Artificial Neural Networks (ANN), TensorFlow, PyTorch CSAT prediction models.</div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-name">Natural Language Processing</div>
+        <div class="ai-desc">Sentiment analysis, text mining, social media trend detection for governance.</div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-name">Data Analytics &amp; EDA</div>
+        <div class="ai-desc">Anomaly detection, cross-dataset integration, Power BI and Tableau visualization.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="section wrap" id="skills">
+    <div class="eyebrow reveal">Technical Skills</div>
+    <h2 class="section-title reveal">The Stack I<br>Work With.</h2>
+    <div class="skills-grid reveal">
+      <div class="skill-cat">
+        <div class="sc-title"><span>Languages &amp; Tools</span></div>
+        <div class="skill-list">
+          <span>Python</span><span>SQL</span><span>C</span><span>C++</span><span>Java</span><span>JavaScript</span><span>HTML</span><span>Git</span><span>Android Studio</span>        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="sc-title"><span>Data Engineering &amp; Databases</span></div>
+        <div class="skill-list">
+          <span>ETL / ELT Pipelines</span><span>Data Ingestion</span><span>Data Validation</span><span>Data Preprocessing</span><span>Data Quality</span><span>Relational SQL DBs</span><span>Heterogeneous Integration</span>        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="sc-title"><span>AI &amp; Machine Learning</span></div>
+        <div class="skill-list">
+          <span>TensorFlow</span><span>PyTorch</span><span>Scikit-learn</span><span>Pandas</span><span>NumPy</span><span>OpenCV</span><span>Anomaly Detection</span><span>MLOps</span><span>NLP</span>        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="sc-title"><span>Visualization &amp; Analytics</span></div>
+        <div class="skill-list">
+          <span>Power BI</span><span>Tableau</span><span>Matplotlib</span><span>EDA</span><span>Google Analytics 4</span><span>Governance Insights</span>        </div>
+      </div>
+      <div class="skill-cat">
+        <div class="sc-title"><span>Professional Capabilities</span></div>
+        <div class="skill-list">
+          <span>Analytical Thinking</span><span>Problem Solving</span><span>Technical Communication</span><span>Team Collaboration</span>        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="divider"></div></div>
+
+  <!-- LAB -->
+  <section class="section lab" id="lab">
+    <div class="wrap">
+      <div class="eyebrow reveal">Lab</div>
+      <h2 class="section-title reveal">Where Data Meets<br>Experimentation.</h2>
+      <p class="lab-note reveal">An interactive system map — data sources feeding pipelines, transformations, storage, models, and applications. Move around it, hover a node to inspect it.</p>
+      <div class="lab-visual reveal" id="labVisual" data-cursor="EXPLORE">
+        <canvas id="labCanvas"></canvas>
+        <div class="lab-tooltip" id="labTooltip"></div>
+        <div class="lab-hint">Hover to inspect nodes</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="divider"></div></div>
+
+  <!-- EXPERIENCE -->
+  <section class="section wrap" id="experience">
+    <div class="eyebrow reveal">Experience</div>
+    <h2 class="section-title reveal">Timeline</h2>
+    <div class="timeline reveal">
+      <div class="t-item current">
+        <div class="t-role">Data Engineer (Full-Time)</div>
+        <div class="t-company">Z IT Solutions</div>
+        <div class="t-date">July 2026 — Present</div>
+        <div class="t-desc">Designed and optimized ETL/ELT pipelines using Python and SQL to maintain data efficiency. Automated data ingestion, transformation, and validation to enhance pipeline reliability and data quality across corporate platforms.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-role">Data Science with AI Intern</div>
+        <div class="t-company">Labmentix (Remote)</div>
+        <div class="t-date">December 2025 — June 2026</div>
+        <div class="t-desc">Performed thorough data preprocessing and exploratory data analysis (EDA) using Python. Collaborated across cross-functional engineering teams to develop actionable, AI-driven business insights.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-role">Data Science Intern</div>
+        <div class="t-company">Oasis Infobyte — AICTE OIB-SIP (Remote)</div>
+        <div class="t-date">August 2025 — September 2025</div>
+        <div class="t-desc">Completed a one-month AICTE-aligned Data Science internship (5 Aug 2025 – 15 Sep 2025), working on real-world datasets, preprocessing, visualization, and applied machine learning. Recognized as a Star Performer for dedication and contributions during the program.</div>
+      </div>
+      <div class="t-item">
+        <div class="t-role">Data Analytics Intern</div>
+        <div class="t-company">Fourth Dimension Systems (On-site)</div>
+        <div class="t-date">April 2025 — May 2025</div>
+        <div class="t-desc">Executed complex SQL queries and Python analytics to detect anomalies within security access and scan logs. Integrated multiple heterogeneous datasets to maintain strict data consistency and accuracy.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATIONS -->
+  <section class="section wrap" id="certifications">
+    <div class="section-head reveal">
+      <h2 class="section-title">Credentials,</h2>
+    </div>
+    <div class="cert-grid">
+
+      <article class="cert-card featured reveal">
+        <button type="button" class="cert-thumb" data-full="google-analytics-certificate.png" aria-label="View Google Analytics 4 certificate">
+          <img src="google-analytics-certificate.png" alt="Google Analytics 4 certificate — Mohammed Aziz Khan">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">Google · Analytics</div>
+          <div class="cert-name">Google Analytics 4</div>
+          <div class="cert-meta">Issued 19 Dec 2025 · Expires 19 Dec 2026</div>
+          <p class="cert-desc">Event-based measurement in GA4: how digital products emit data, how that data is structured, and how it feeds reporting. Useful whenever pipeline work has to talk to product and marketing metrics, not only warehouse tables.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card featured reveal">
+        <button type="button" class="cert-thumb" data-full="oracle-ai-foundations-certificate.png" aria-label="View Oracle Certified AI Foundations Associate certificate">
+          <img src="Oracle.png" alt="Oracle Certified AI Foundations Associate certificate — Mohammed Aziz">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">Oracle · Artificial Intelligence</div>
+          <div class="cert-name">Oracle Certified AI Foundations Associate</div>
+          <div class="cert-meta">Issued 18 Dec 2023 · Oracle Cloud Infrastructure</div>
+          <p class="cert-desc">Vendor-backed grounding in AI concepts, responsible use, and how cloud AI services are framed for business problems. Complements hands-on TensorFlow/PyTorch work with a structured foundations credential.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card featured reveal">
+        <button type="button" class="cert-thumb" data-full="iit-bombay-cpp-certificate.png" aria-label="View IIT Bombay Problem Solving Through C++ certificate">
+          <img src="iit-bombay-cpp-certificate.png" alt="IIT Bombay BodhiTree — Problem Solving Through C++ certificate">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">IIT Bombay · Programming</div>
+          <div class="cert-name">Problem Solving Through C++</div>
+          <div class="cert-meta">CPP101 · Foundation Course · 2026</div>
+          <p class="cert-desc">Structured problem solving in C++: algorithms, control flow, and writing correct programs under constraints. The same discipline that shows up later as clean pipeline code and careful data transformations.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card featured reveal">
+        <button type="button" class="cert-thumb" data-full="hp-ai-business-certificate.png" aria-label="View HP LIFE AI for Business Professionals certificate">
+          <img src="hp-ai-business-certificate.png" alt="HP LIFE — AI for Business Professionals certificate">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">HP · Applied AI</div>
+          <div class="cert-name">AI for Business Professionals</div>
+          <div class="cert-meta">Presented 17 Oct 2025 · HP LIFE / HP Foundation</div>
+          <p class="cert-desc">How AI shows up in business decisions: use cases, limits, and communicating value to non-engineering stakeholders. Keeps technical work tied to the problem a team is actually trying to solve.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card reveal">
+        <button type="button" class="cert-thumb" data-full="CCNA-_Introduction_to_Networks_certificate_mohammedazizkhan2004-gmail-com_3d0d420c-3289-4452-9427-d7325d2c13c2_page1.jpg" aria-label="View CCNAv7 certificate">
+          <img src="CCNA-_Introduction_to_Networks_certificate_mohammedazizkhan2004-gmail-com_3d0d420c-3289-4452-9427-d7325d2c13c2_page1.jpg" alt="CCNAv7: Introduction to Networks certificate">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">Cisco Networking Academy · Networking</div>
+          <div class="cert-name">CCNAv7: Introduction to Networks</div>
+          <div class="cert-meta">Completed 04 Dec 2024</div>
+          <p class="cert-desc">Foundational networking: OSI/TCP-IP models, IPv4/IPv6 addressing, Ethernet, and the first layer of how routers and switches actually move packets. Useful whenever data systems have to live on a real network, not just in a notebook.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card reveal">
+        <button type="button" class="cert-thumb" data-full="IoT_Fundamentals-_Connecting_Things_certificate_mohammedazizkhan2004-gmail-com_2dd09f91-a798-4b2d-beb1-b0f4a50ef58a_page1.jpg" aria-label="View IoT Fundamentals certificate">
+          <img src="IoT_Fundamentals-_Connecting_Things_certificate_mohammedazizkhan2004-gmail-com_2dd09f91-a798-4b2d-beb1-b0f4a50ef58a_page1.jpg" alt="IoT Fundamentals: Connecting Things certificate">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">Cisco Networking Academy · IoT</div>
+          <div class="cert-name">IoT Fundamentals: Connecting Things</div>
+          <div class="cert-meta">Completed 02 Feb 2024</div>
+          <p class="cert-desc">How physical devices become data sources: sensors, connectivity, and the path from a thing on a network to a record you can store and analyze. Direct context for RFID, access control, and other edge-to-pipeline work.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card reveal">
+        <button type="button" class="cert-thumb" data-full="outskill_ai.jpeg" aria-label="View Generative AI Mastermind certificate">
+          <img src="outskill_ai.jpeg" alt="Outskill Generative AI Mastermind certificate">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">Outskill · Generative AI</div>
+          <div class="cert-name">Generative AI Mastermind</div>
+          <div class="cert-meta">Certificate of Completion</div>
+          <p class="cert-desc">Practical generative AI: prompting, workflow design, and turning large language models into tools rather than demos. The same muscle used in quiz generation, summarization, and other text-to-product features.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card reveal">
+        <button type="button" class="cert-thumb" data-full="Publication%20Certificate_page1.jpg" aria-label="View publication certificate">
+          <img src="Publication%20Certificate_page1.jpg" alt="HBRP Certificate of Publication">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">HBRP Publication · Research</div>
+          <div class="cert-name">Certificate of Publication</div>
+          <div class="cert-meta">2025 · Vol. 01, Issue 03</div>
+          <p class="cert-desc">Manuscript <em>Analysis on the Growth of Startups in India</em> published in <em>Recent Trends in Data Knowledge Discovery and Data Mining</em>. Evidence of writing up data-driven findings for a formal venue, not only shipping notebooks.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card reveal">
+        <button type="button" class="cert-thumb" data-full="Oasis%20Infobyte%20Certificate_page1.jpg" aria-label="View Oasis Infobyte completion certificate">
+          <img src="Oasis%20Infobyte%20Certificate_page1.jpg" alt="Oasis Infobyte Data Science internship completion certificate">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">Oasis Infobyte · Internship</div>
+          <div class="cert-name">Data Science Internship Completion</div>
+          <div class="cert-meta">05 Aug 2025 — 15 Sep 2025 · OIB/T1/IP276</div>
+          <p class="cert-desc">One-month AICTE OIB-SIP internship in Data Science. Confirms completion of the program on real datasets: cleaning, visualization, and applied ML, with the official completion credential from Oasis Infobyte.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card reveal">
+        <button type="button" class="cert-thumb" data-full="Moahmmed%20Aziz%20Khan%20Appreciation%20Certificate_page1.jpg" aria-label="View Oasis Infobyte Star Performer certificate">
+          <img src="Moahmmed%20Aziz%20Khan%20Appreciation%20Certificate_page1.jpg" alt="Oasis Infobyte Certificate of Appreciation — Star Performer">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">Oasis Infobyte · Recognition</div>
+          <div class="cert-name">Star Performer — AICTE Internship</div>
+          <div class="cert-meta">Issued 15 Sep 2025</div>
+          <p class="cert-desc">Certificate of Appreciation naming Star Performer of the AICTE Oasis Infobyte internship — awarded for exceptional dedication and outstanding contributions during the Data Science tenure, not just for showing up.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card reveal">
+        <button type="button" class="cert-thumb" data-full="labmentix_internship_certificate.jpg" aria-label="View Labmentix internship certificate">
+          <img src="labmentix_internship_certificate.jpg" alt="Labmentix Data Science internship certificate">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">Labmentix Pvt. Ltd. · Internship</div>
+          <div class="cert-name">Data Science with AI Internship</div>
+          <div class="cert-meta">01 Dec 2025 — 01 Jun 2026</div>
+          <p class="cert-desc">Six-month remote internship as a Data Science intern. Multiple projects across preprocessing, EDA, and AI-backed insight work — the stretch between academic ML and production-minded analysis.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+      <article class="cert-card reveal">
+        <button type="button" class="cert-thumb" data-full="FDS%20ICL_page1.jpg" aria-label="View Fourth Dimension Systems internship letter">
+          <img src="FDS%20ICL_page1.jpg" alt="Fourth Dimension Systems internship completion certificate">
+        </button>
+        <div class="cert-body">
+          <div class="cert-issuer">Fourth Dimension Systems · Internship</div>
+          <div class="cert-name">Internship Completion — Data Analytics</div>
+          <div class="cert-meta">On-site · Hyderabad · 2025</div>
+          <p class="cert-desc">On-site analytics internship in visitor and access-control data: cleaning, EDA on inflow and channel bookings, a custom MIS dashboard, and SQL/Python anomaly tracking across scan logs. Skills called out: data analytics, visualization, and decision-support systems.</p>
+          <span class="cert-view">View certificate →</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- MILESTONES -->
+  <section class="section-tight wrap" id="milestones">
+    <div class="eyebrow reveal">Milestones</div>
+    <h2 class="section-title reveal">Achievements</h2>
+    <div class="mile-grid reveal">
+      <div class="mile-card">
+        <div class="m-label">Certifications</div>
+        <div class="m-body">
+          Each credential is listed separately in the <a href="#certifications" style="color:var(--lime);border-bottom:1px solid var(--lime);">Certifications</a> gallery, with a thumbnail where a scan exists.
+        </div>
+      </div>
+      <div class="mile-card">
+        <div class="m-label">Publications</div>
+        <div class="m-body">
+          <em>Analysis on the Growth of Startups in India</em> — HBRP Publications, <em>Recent Trends in Data Knowledge Discovery and Data Mining</em>, Vol. 01 Issue 03 (2025).
+        </div>
+      </div>
+      <div class="mile-card">
+        <div class="m-label">Competitions</div>
+        <div class="m-body">
+          Proactive Governance AI and MLOps travel intelligence platform implementations.
+        </div>
+      </div>
+      <div class="mile-card">
+        <div class="m-label">Open Source</div>
+        <div class="m-body">
+          Public data engineering, ML, IoT, and generative-AI repositories on GitHub.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESUME -->
+  <section class="section-tight wrap" id="resume">
+    <div class="resume reveal">
+      <div class="resume-title">The Full<br>Story.</div>
+      <div class="resume-cta">
+        <a href="mailto:offcaziz@gmail.com" class="btn btn-ghost" data-cursor="OPEN">Request Resume →</a>
+        <a href="https://github.com/AzizKhan2004" target="_blank" class="btn btn-primary" data-cursor="OPEN">View GitHub →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact wrap" id="contact">
+    <h2 class="contact-head reveal">Let's Build<br>Something <span class="accent">Useful.</span></h2>
+    <p class="contact-sub reveal">I'm always interested in solving engineering problems, architecting data pipelines, and building useful technology.</p>
+    <div class="contact-cta reveal">
+      <a href="mailto:offcaziz@gmail.com" class="btn btn-primary" data-cursor="OPEN">Get in Touch →</a>
+    </div>
+    <div class="contact-links reveal">
+      <div>
+        <div class="cl-label">Email</div>
+        <a href="mailto:offcaziz@gmail.com" data-cursor="OPEN">offcaziz@gmail.com</a>
+      </div>
+      <div>
+        <div class="cl-label">LinkedIn</div>
+        <a href="https://linkedin.com/in/azizkhan04" target="_blank" data-cursor="OPEN">linkedin.com/in/azizkhan04</a>
+      </div>
+      <div>
+        <div class="cl-label">GitHub</div>
+        <a href="https://github.com/AzizKhan2004" target="_blank" data-cursor="OPEN">github.com/AzizKhan2004</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div>© 2026 Mohammed Aziz Khan</div>
+  <div>Data Engineer // AI &amp; Data Science</div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Certificate preview">
+  <button class="lightbox-close" id="lightboxClose" type="button">Close //</button>
+  <img id="lightboxImg" alt="Certificate preview">
+</div>
+
+<script>
+/* ===== loader ===== */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1200);
+});
+
+/* ===== custom cursor ===== */
+const cursor = document.getElementById('cursor');
+const cursorLabel = document.getElementById('cursorLabel');
+const isTouch = window.matchMedia('(hover:none), (pointer:coarse)').matches;
+if(!isTouch){
+  window.addEventListener('mousemove', (e) => {
+    cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%,-50%)`;
+    cursorLabel.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%,-50%) scale(1)`;
+  });
+  document.querySelectorAll('[data-cursor]').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursorLabel.textContent = el.getAttribute('data-cursor');
+      cursorLabel.classList.add('active');
+      cursor.style.width = '0px'; cursor.style.height = '0px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursorLabel.classList.remove('active');
+      cursor.style.width = '8px'; cursor.style.height = '8px';
+    });
+  });
+}
+
+/* ===== mobile menu ===== */
+const navToggle = document.getElementById('navToggle');
+const mobileMenu = document.getElementById('mobileMenu');
+const mobileClose = document.getElementById('mobileClose');
+navToggle?.addEventListener('click', () => mobileMenu.classList.add('open'));
+mobileClose?.addEventListener('click', () => mobileMenu.classList.remove('open'));
+mobileMenu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+/* ===== scroll reveal ===== */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, {threshold:0.15});
+revealEls.forEach(el => io.observe(el));
+
+/* ===== certificate lightbox ===== */
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+const lightboxClose = document.getElementById('lightboxClose');
+function openLightbox(src, alt){
+  lightboxImg.src = src;
+  lightboxImg.alt = alt || 'Certificate';
+  lightbox.classList.add('open');
+}
+function closeLightbox(){
+  lightbox.classList.remove('open');
+  lightboxImg.removeAttribute('src');
+}
+document.querySelectorAll('.cert-card').forEach(card => {
+  const thumb = card.querySelector('.cert-thumb');
+  if(!thumb) return;
+  const src = thumb.getAttribute('data-full');
+  const img = thumb.querySelector('img');
+  const open = () => openLightbox(src, img ? img.alt : '');
+  thumb.addEventListener('click', open);
+  card.querySelector('.cert-view')?.addEventListener('click', open);
+});
+lightboxClose?.addEventListener('click', closeLightbox);
+lightbox?.addEventListener('click', (e) => { if(e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeLightbox(); });
+
+/* ===== data pipeline accordion ===== */
+document.querySelectorAll('.pipe-stage').forEach(stage => {
+  stage.addEventListener('click', () => {
+    const wasActive = stage.classList.contains('active');
+    document.querySelectorAll('.pipe-stage').forEach(s => s.classList.remove('active'));
+    if(!wasActive) stage.classList.add('active');
+  });
+});
+
+/* ===== reduced motion check ===== */
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===== hero network canvas ===== */
+(function heroViz(){
+  const canvas = document.getElementById('heroCanvas');
+  const ctx = canvas.getContext('2d');
+  const container = canvas.parentElement;
+  let W, H, dpr;
+  let nodes = [];
+  const NODE_COUNT = window.innerWidth < 768 ? 18 : 30;
+  let mouse = {x:-999, y:-999};
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = container.clientWidth; H = container.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function initNodes(){
+    nodes = [];
+    for(let i=0;i<NODE_COUNT;i++){
+      nodes.push({
+        x: Math.random()*W, y: Math.random()*H,
+        vx: (Math.random()-0.5)*0.25, vy:(Math.random()-0.5)*0.25,
+        r: Math.random()*1.6 + 1.2
+      });
+    }
+  }
+  resize(); initNodes();
+  window.addEventListener('resize', () => { resize(); initNodes(); });
+  container.addEventListener('mousemove', (e) => {
+    const rect = container.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top;
+  });
+  container.addEventListener('mouseleave', () => { mouse.x=-999; mouse.y=-999; });
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(const n of nodes){
+      n.x += n.vx; n.y += n.vy;
+      if(n.x < 0 || n.x > W) n.vx *= -1;
+      if(n.y < 0 || n.y > H) n.vy *= -1;
+      const dx = mouse.x - n.x, dy = mouse.y - n.y;
+      const dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist < 120){
+        n.x -= dx*0.004; n.y -= dy*0.004;
+      }
+    }
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const a = nodes[i], b = nodes[j];
+        const d = Math.hypot(a.x-b.x, a.y-b.y);
+        if(d < 130){
+          ctx.strokeStyle = `rgba(204,255,92,${0.14*(1-d/130)})`;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+        }
+      }
+    }
+    for(const n of nodes){
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(243,237,227,0.75)';
+      ctx.fill();
+    }
+    if(!prefersReduced) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ===== lab interactive system map ===== */
+(function labViz(){
+  const canvas = document.getElementById('labCanvas');
+  const ctx = canvas.getContext('2d');
+  const container = document.getElementById('labVisual');
+  const tooltip = document.getElementById('labTooltip');
+  let W,H,dpr;
+
+  const stages = [
+    {name:'Data Sources', type:'Origin', desc:'Raw inputs — files, events, social media data.'},
+    {name:'Pipelines', type:'Ingestion', desc:'ETL/ELT automated data pipeline flow.'},
+    {name:'Transformations', type:'Processing', desc:'Cleaning, EDA, anomaly detection, SQL transformation.'},
+    {name:'Storage', type:'Persistence', desc:'Relational databases & structured repositories.'},
+    {name:'Models', type:'Intelligence', desc:'ANNs, regression, classification, & sentiment analysis.'},
+    {name:'Applications', type:'Output', desc:'Dashboards, civic tools & travel intelligence platforms.'}
+  ];
+  let nodes = [];
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio||1,2);
+    W = container.clientWidth; H = container.clientHeight;
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    layout();
+  }
+  function layout(){
+    const cols = stages.length;
+    nodes = stages.map((s,i) => {
+      const cx = (W/(cols+1)) * (i+1);
+      const cy = H/2 + Math.sin(i*1.3)*H*0.18;
+      return {...s, x:cx, y:cy, r:9};
+    });
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let hovered = null;
+  container.addEventListener('mousemove', (e) => {
+    const rect = container.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    hovered = null;
+    for(const n of nodes){
+      if(Math.hypot(mx-n.x, my-n.y) < 22){ hovered = n; break; }
+    }
+    if(hovered){
+      tooltip.innerHTML = `<b>${hovered.name}</b>${hovered.type} — ${hovered.desc}`;
+      tooltip.style.left = (mx+16)+'px';
+      tooltip.style.top = (my-10)+'px';
+      tooltip.classList.add('show');
+    } else {
+      tooltip.classList.remove('show');
+    }
+  });
+  container.addEventListener('mouseleave', () => { hovered = null; tooltip.classList.remove('show'); });
+
+  let t = 0;
+  function draw(){
+    t += 0.01;
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle = 'rgba(204,255,92,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    nodes.forEach((n,i) => {
+      if(i===0) ctx.moveTo(n.x,n.y); else ctx.lineTo(n.x,n.y);
+    });
+    ctx.stroke();
+
+    nodes.forEach((n,i) => {
+      const pulse = hovered===n ? 1.4 : 1;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r*pulse, 0, Math.PI*2);
+      ctx.fillStyle = hovered===n ? '#ccff5c' : 'rgba(243,237,227,0.85)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(204,255,92,0.5)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r*pulse+6, 0, Math.PI*2); ctx.stroke();
+
+      ctx.font = '11px IBM Plex Mono, monospace';
+      ctx.fillStyle = 'rgba(243,237,227,0.55)';
+      ctx.textAlign = 'center';
+      ctx.fillText(n.name, n.x, n.y + 34);
+    });
+    if(!prefersReduced) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
